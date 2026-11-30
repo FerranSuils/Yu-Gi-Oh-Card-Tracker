@@ -154,7 +154,8 @@ def render_pricing_bar(container: ui.element, collection, game: str,
 
     for_sale.on_value_change(toggle_sale)
     prices_button.on_click(lambda: _open_dialog(collection, game, state, save, refresh_values))
-    ui.timer(0, load, once=True)
+    with container:  # not the caller's context: the button that asked may be gone by now
+        ui.timer(0, load, once=True)
 
 
 def _open_dialog(collection, game: str, state: dict, save, on_saved: Callable[[], None]) -> None:
