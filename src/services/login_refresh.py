@@ -15,6 +15,8 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Callable, Optional
 
+from src.services.catalog.base import AlreadyRefreshing
+
 logger = logging.getLogger(__name__)
 
 MAX_AGE = timedelta(hours=6)            # prices and set references
@@ -69,6 +71,8 @@ class LoginRefresher:
                         continue
                     job.run()
                     summary['refreshed'].append(job.name)
+                except AlreadyRefreshing:
+                    logger.info('Login refresh of %s skipped: already downloading', job.name)
                 except Exception as exc:
                     summary['errors'][job.name] = str(exc)
                     logger.error('Login refresh of %s failed: %s', job.name, exc)

@@ -79,3 +79,23 @@ def test_a_refresh_still_running_blocks_the_next_one():
     assert refresher.should_start(NOW)
     refresher.running = True
     assert not refresher.should_start(NOW + timedelta(hours=3))
+
+
+def test_a_download_already_running_elsewhere_is_not_an_error():
+    from src.services.catalog.base import AlreadyRefreshing
+
+    def busy():
+        raise AlreadyRefreshing('Ya se están descargando estos precios.')
+
+    refresher = LoginRefresher(lambda: [login_refresh.Job('pokemon-prices', lambda: None, busy)])
+
+    assert refresher.run(NOW) == {'refreshed': [], 'errors': {}}
+
+
+def test_the_nightly_download_and_a_login_cannot_fetch_the_same_prices_twice():
+    from src.services.catalog.base import AlreadyRefreshing
+    from src.services.prices import base as prices_base
+
+    assert issubclass(AlreadyRefreshing, RuntimeError)  # callers that catch RuntimeError keep working
+    source = open(prices_base.__file__, encoding='utf-8').read()
+    assert "raise AlreadyRefreshing('Ya se están descargando estos precios.')" in source

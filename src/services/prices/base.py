@@ -6,6 +6,7 @@ import threading
 from abc import ABC, abstractmethod
 
 from src.core.pricing_models import PrintingPrice
+from src.services.catalog.base import AlreadyRefreshing
 from src.services.prices.store import PriceStore
 
 
@@ -25,7 +26,7 @@ class PriceSource(ABC):
         key = (self.game, self.market)
         with PriceSource._refresh_guard:
             if key in PriceSource._refreshing:
-                raise RuntimeError('Ya se están descargando estos precios.')
+                raise AlreadyRefreshing('Ya se están descargando estos precios.')
             PriceSource._refreshing.add(key)
         try:
             prices = self.fetch()  # before any write: a failure keeps the stored file

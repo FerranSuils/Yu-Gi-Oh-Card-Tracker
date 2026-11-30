@@ -9,6 +9,10 @@ from src.core.catalog_models import CatalogCard
 from src.services.catalog.store import CatalogStore
 
 
+class AlreadyRefreshing(RuntimeError):
+    """Another download of the same data is running: nothing is wrong."""
+
+
 class CatalogProvider(ABC):
     game: str
     display_name: str
@@ -24,7 +28,7 @@ class CatalogProvider(ABC):
     def refresh(self) -> int:
         with CatalogProvider._refresh_guard:
             if self.game in CatalogProvider._refreshing:
-                raise RuntimeError('Ya se está descargando este catálogo.')
+                raise AlreadyRefreshing('Ya se está descargando este catálogo.')
             CatalogProvider._refreshing.add(self.game)
         try:
             # Free the old copy first; fetch() runs before any write, so a failure keeps the stored file.
