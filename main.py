@@ -75,6 +75,18 @@ async def start_loop_watchdog():
 
 app.on_startup(start_loop_watchdog)
 
+
+async def start_lookup_driver():
+    # Matching scanned cards must go on when the scan page is closed or its connection drops.
+    import asyncio
+    from src.services.scanner import manager as scanner_service
+    from src.services.scanner.lookup_driver import drive_lookups
+    app.state.lookup_driver = asyncio.get_running_loop().create_task(
+        drive_lookups(lambda: getattr(scanner_service, 'scanner_manager', None)))
+
+
+app.on_startup(start_lookup_driver)
+
 @ui.page('/facturacion')
 def facturacion(request: Request):
     from src.ui.billing import billing_page
