@@ -23,7 +23,7 @@ from src.services.scanner import autocapture
 from src.services.scanner.batches import UploadBatch, retry_label
 from src.services.scanner.ambiguity_queue import queue_for
 from src.ui.icons import icon
-from src.services.scanner.upload import (MAX_PDF_BYTES, limits_hint, finished_notice, is_pdf, queued_notice, safe_upload_name,
+from src.services.scanner.upload import (MAX_PDF_BYTES, queue_signature, visible_queue, limits_hint, finished_notice, is_pdf, queued_notice, safe_upload_name,
                                          upload_images)
 from src.core.persistence import persistence
 from src.core.models import Collection, CollectionCard, CollectionVariant, CollectionEntry, ApiCard
@@ -273,7 +273,24 @@ async function captureSingleFrame(showOverlay = false, duration = 1000, rotation
     canvas.width = videoSource.videoWidth;
     canvas.height = videoSource.videoHeight;
     canvas.getContext('2d').drawImage(videoSource, 0, 0);
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+    // The socket drops any message over 1 MB without telling the server, so the capture
+    // would be lost. Lower the quality, then the size, until the frame fits.
+    const MAX_FRAME_CHARS = 900000;
+    let dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+    for (const quality of [0.9, 0.82, 0.72, 0.6]) {
+        if (dataUrl.length <= MAX_FRAME_CHARS) break;
+        dataUrl = canvas.toDataURL('image/jpeg', quality);
+    }
+    while (dataUrl.length > MAX_FRAME_CHARS && canvas.width > 640) {
+        const smaller = document.createElement('canvas');
+        smaller.width = Math.round(canvas.width * 0.8);
+        smaller.height = Math.round(canvas.height * 0.8);
+        smaller.getContext('2d').drawImage(canvas, 0, 0, smaller.width, smaller.height);
+        canvas.width = smaller.width;
+        canvas.height = smaller.height;
+        canvas.getContext('2d').drawImage(smaller, 0, 0);
+        dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+    }
 
     if (showOverlay) {
         showScanOverlay(dataUrl, duration, rotation);
@@ -409,6 +426,7 @@ class ScanPage:
         self.batches: list[UploadBatch] = []
         # The account's queue, not the page's: it survives leaving the page or a lost connection.
         self.ambiguities = queue_for(self.owner)
+        self._queue_signature = None
         self.ambiguities.reattach()
         self.auto_seconds = autocapture.DEFAULT_INTERVAL
         self.is_active = False
@@ -1398,6 +1416,8 @@ class ScanPage:
             await scanner_service.scanner_manager.process_pending_lookups()
 
             # 1. Process Queued Events (Fast path)
+            # A long PDF brings several events per tick: redraw once after reading them all.
+            needs_refresh = False
             while not self.event_queue.empty():
                 try:
                     event = self.event_queue.get_nowait()
@@ -1413,7 +1433,7 @@ class ScanPage:
                         if event.type == 'step_complete' and event.data.get('step') == 'init':
                             self.latest_capture_src = None
 
-                        self.refresh_debug_ui()
+                        needs_refresh = True
 
                         # Handle specific finished notifications
                         if event.type == 'scan_finished':
@@ -1430,6 +1450,8 @@ class ScanPage:
 
                 except queue.Empty:
                     break
+            if needs_refresh:
+                self.refresh_debug_ui()
 
             # 2. Watchdog / Polling fallback (Robustness)
             # Every 10 ticks (approx 1 sec), force fetch the state
@@ -1867,7 +1889,10 @@ class ScanPage:
         self.render_debug_results.refresh()
         self.render_debug_analysis.refresh()
         self.render_debug_pipeline_results.refresh()
-        self.render_scan_queue.refresh()
+        # Redrawing hundreds of queue rows on every scanner event froze the server.
+        signature = queue_signature(scanner_service.scanner_manager.get_queue_snapshot(self.owner))
+        if signature != self._queue_signature:
+            self.render_scan_queue.refresh()
         self.render_status_controls.refresh()
 
     async def handle_debug_upload(self, e: events.UploadEventArguments):
@@ -2167,6 +2192,8 @@ class ScanPage:
     def render_scan_queue(self):
         # Use dynamic import access
         queue_items = scanner_service.scanner_manager.get_queue_snapshot(self.owner)
+        self._queue_signature = queue_signature(queue_items)
+        shown, hidden = visible_queue(queue_items)
 
         with ui.card().classes('w-full border border-gray-600 rounded p-0'):
              with ui.row().classes('w-full bg-gray-800 p-2 items-center'):
@@ -2182,13 +2209,15 @@ class ScanPage:
                  ui.label("Queue is empty.").classes('p-4 text-gray-500 italic')
              else:
                  with ui.column().classes('w-full gap-1 p-2'):
-                     for i, item in enumerate(queue_items):
+                     for i, item in enumerate(shown):
                          with ui.row().classes('w-full items-center justify-between bg-gray-800 p-2 rounded border border-gray-700'):
                              with ui.column().classes('gap-0'):
                                  ui.label(item.get('filename') or item.get('type')).classes('text-sm font-bold')
                                  ui.label(time.strftime("%H:%M:%S", time.localtime(item['timestamp']))).classes('text-xs text-gray-400')
                              ui.button(icon='delete', color='negative',
                                        on_click=lambda rid=item['id']: self.delete_queue_item(rid)).props('flat size=sm')
+                     if hidden:
+                         ui.label(f'… y {hidden} más en cola').classes('text-xs text-gray-400 px-2 pb-1')
 
     async def confirm_clear_queue(self):
         count = len(scanner_service.scanner_manager.get_queue_snapshot(self.owner))

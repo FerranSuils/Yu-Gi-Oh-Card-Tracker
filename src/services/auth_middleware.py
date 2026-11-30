@@ -11,7 +11,7 @@ from src.services.billing.guard import LOCKED_HOME, blocks
 from src.services.billing.service import billing_service
 
 
-PUBLIC_PATHS = {'/login', '/registro', '/login/callback', '/_nicegui_ws', '/api/v1/register', '/tpv/pagado', '/mapa', '/manifest.webmanifest', '/sw.js'}
+PUBLIC_PATHS = {'/login', '/registro', '/login/callback', '/_nicegui_ws', '/api/v1/register', '/tpv/pagado', '/mapa', '/manifest.webmanifest', '/sw.js', '/client-log'}
 PUBLIC_PREFIXES = ('/_nicegui/', '/.well-known/', '/fonts/', '/brand/', '/kiosko/', '/api/v1/shop/')
 
 

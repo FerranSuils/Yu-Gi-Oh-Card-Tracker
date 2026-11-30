@@ -1,6 +1,7 @@
 import re
 
 from src.services.scanner.upload import MAX_UPLOAD_BYTES, image_extension, safe_upload_name
+from src.services.scanner import upload
 
 JPEG = b'\xff\xd8\xff\xe0' + b'0' * 20
 PNG = b'\x89PNG\r\n\x1a\n' + b'0' * 20
@@ -152,3 +153,19 @@ def test_upload_images_takes_a_single_picture_or_every_page_of_a_pdf():
     assert [extension for _, extension in pages] == ['jpg', 'jpg']
     with pytest.raises(ValueError, match='JPG, PNG, WebP o PDF'):
         upload_images(b'hello')
+
+
+def test_a_long_queue_draws_only_its_first_rows():
+    items = [{'id': n} for n in range(600)]
+    shown, hidden = upload.visible_queue(items)
+    assert len(shown) == upload.QUEUE_ROWS_SHOWN
+    assert hidden == 600 - upload.QUEUE_ROWS_SHOWN
+    assert upload.visible_queue(items[:3]) == (items[:3], 0)
+
+
+def test_the_queue_panel_is_redrawn_only_when_what_it_shows_changes():
+    items = [{'id': n} for n in range(600)]
+    before = upload.queue_signature(items)
+    assert upload.queue_signature(list(items)) == before
+    assert upload.queue_signature(items[1:]) != before          # the head was scanned
+    assert upload.queue_signature(items + [{'id': 999}]) != before  # the count changed

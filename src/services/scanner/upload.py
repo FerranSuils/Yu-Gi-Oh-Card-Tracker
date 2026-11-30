@@ -39,7 +39,7 @@ def finished_notice(data: dict) -> tuple[str, str] | None:
 # --- PDFs from a document scanner: one card per page ---------------------
 
 MAX_PDF_BYTES = 1024 * 1024 * 1024
-MAX_PDF_PAGES = 500
+MAX_PDF_PAGES = 2000
 MIN_PAGE_IMAGE_SIDE = 120  # smaller pictures are logos or stamps, not a scanned card
 
 
@@ -133,3 +133,16 @@ def queued_notice(queued: int, total: int, original: str | None, from_pdf: bool)
 
 def limits_hint() -> str:
     return f'Imágenes o PDF de hasta {MAX_PDF_BYTES // 2**20} MB y {MAX_PDF_PAGES} páginas.'
+
+
+QUEUE_ROWS_SHOWN = 30
+
+
+def visible_queue(items: list, limit: int = QUEUE_ROWS_SHOWN) -> tuple[list, int]:
+    """(rows to draw, how many more wait): a 600-page PDF must not draw 600 rows."""
+    return items[:limit], max(0, len(items) - limit)
+
+
+def queue_signature(items: list, limit: int = QUEUE_ROWS_SHOWN) -> tuple:
+    """Changes only when what the queue panel shows changes."""
+    return len(items), tuple(item.get('id') for item in items[:limit])

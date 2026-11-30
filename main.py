@@ -51,6 +51,9 @@ from src.services.auth_service import get_storage_secret
 
 app.include_router(api_router)
 app.include_router(build_shop_api())
+from src.ui import client_errors
+app.include_router(client_errors.build_router())
+ui.add_head_html(client_errors.HEAD_HTML, shared=True)
 app.add_middleware(AuthenticationMiddleware)
 install_global_styles()
 
@@ -92,6 +95,10 @@ async def login_callback(request: Request):
     destination = await complete_login_callback(
         request.query_params.get('token'), request.query_params.get('next')
     )
+    if destination:
+        # Somebody is about to look at the data: refresh whatever is stale, in the background.
+        from src.services.login_refresh import refresh_on_login
+        refresh_on_login()
     return RedirectResponse(destination or '/login', status_code=303)
 
 @ui.page('/')

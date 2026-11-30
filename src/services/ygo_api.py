@@ -18,6 +18,16 @@ from src.core.utils import generate_variant_id
 from src.core.constants import RARITY_RANKING, RARITY_ABBREVIATIONS
 from nicegui import run
 
+# YGOPRODeck publishes the card database in these languages only.
+DATABASE_LANGUAGES = ("en", "de", "fr", "it", "pt")
+
+
+def database_language(language) -> str:
+    """The database to read for a card language: Spanish, Japanese... cards use the English one."""
+    code = language.lower() if isinstance(language, str) else ""
+    return code if code in DATABASE_LANGUAGES else "en"
+
+
 API_URL = "https://db.ygoprodeck.com/api/v7/cardinfo.php"
 SETS_API_URL = "https://db.ygoprodeck.com/api/v7/cardsets.php"
 DATA_DIR = os.path.join(os.getcwd(), "data")
@@ -113,6 +123,7 @@ class YugiohService:
 
     async def fetch_card_database(self, language: str = "en") -> int:
         """Downloads the full database from the API and merges it with local data."""
+        language = database_language(language)
         logger.info(f"Fetching card database for language: {language}")
         params = {}
         if language != "en":
@@ -290,6 +301,7 @@ class YugiohService:
 
     async def save_card_database(self, cards: List[ApiCard], language: str = "en"):
         """Saves the card database to disk."""
+        language = database_language(language)
         self._cards_cache[language] = cards
         self._rebuild_card_lookups(language, cards)
         self._rebuild_card_metadata(language, cards)
@@ -297,16 +309,18 @@ class YugiohService:
         if not cards:
             return
 
-        # Serialize
-        if hasattr(cards[0], 'model_dump'):
-             raw_data = [c.model_dump(mode='json', by_alias=True) for c in cards]
-        else:
-             raw_data = [c.dict(by_alias=True) for c in cards]
+        # Serializing 14,000 cards takes seconds: it runs with the write, off the server loop.
+        def dump_and_save():
+            if hasattr(cards[0], 'model_dump'):
+                raw_data = [c.model_dump(mode='json', by_alias=True) for c in cards]
+            else:
+                raw_data = [c.dict(by_alias=True) for c in cards]
+            self._save_db_file(raw_data, language)
 
         try:
-            await run.io_bound(self._save_db_file, raw_data, language)
+            await run.io_bound(dump_and_save)
         except RuntimeError:
-            await asyncio.to_thread(self._save_db_file, raw_data, language)
+            await asyncio.to_thread(dump_and_save)
 
     def _save_db_file(self, data, language: str = "en"):
         if not os.path.exists(DB_DIR):
@@ -416,6 +430,7 @@ class YugiohService:
         Generates a unique variant_id using UUID to distinguish it from API-sourced variants.
         Returns the new ApiCardSet if successful, or None if a duplicate exists.
         """
+        language = database_language(language)
         cards = await self.load_card_database(language)
         card = next((c for c in cards if c.id == card_id), None)
 
@@ -579,6 +594,7 @@ class YugiohService:
 
     async def load_card_database(self, language: str = "en") -> List[ApiCard]:
         """Loads the database from disk. If missing, fetches it."""
+        language = database_language(language)
         if language in self._cards_cache:
             return self._cards_cache[language]
 
@@ -636,12 +652,14 @@ class YugiohService:
                 json.dump(data, f, separators=(',', ':'))
 
     def get_card(self, card_id: int, language: str = "en") -> Optional[ApiCard]:
+        language = database_language(language)
         if language not in self._cards_by_id and language in self._cards_cache:
             self._rebuild_card_lookups(language, self._cards_cache[language])
         return self._cards_by_id.get(language, {}).get(card_id)
 
     def get_card_index(self, language: str = "en") -> Dict[int, ApiCard]:
         """Return the shared read-only-by-convention ID index for a loaded language."""
+        language = database_language(language)
         if language not in self._cards_by_id and language in self._cards_cache:
             self._rebuild_card_lookups(language, self._cards_cache[language])
         return self._cards_by_id.get(language, {})
