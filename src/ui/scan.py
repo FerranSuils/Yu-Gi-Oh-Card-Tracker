@@ -35,7 +35,7 @@ from src.ui.components.ambiguity_dialog import AmbiguityDialog
 from src.services.scanner import grading
 from src.ui.components.filter_pane import FilterPane
 from src.ui.components.single_card_view import SingleCardView
-from src.ui.page_lifecycle import cleanup_when_client_is_deleted
+from src.ui.page_lifecycle import cleanup_when_client_is_deleted, page_is_gone
 from src.ui.theme import page_header
 from src.core import config_manager
 from src.core.config import config_manager as app_config
@@ -1954,6 +1954,10 @@ class ScanPage:
             message, kind = queued_notice(queued, len(images), original, from_pdf)
             ui.notify(message, type=kind, multi_line=True)
         except Exception as err:
+            if page_is_gone(err):
+                # The pages are queued and the server goes on matching them without the page.
+                logger.info('Upload finished after its page was closed')
+                return
             ui.notify(f"Upload failed: {err}", type='negative')
         # refresh triggered by event
 

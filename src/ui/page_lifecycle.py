@@ -12,5 +12,10 @@ from __future__ import annotations
 from typing import Callable
 
 
+def page_is_gone(error: BaseException) -> bool:
+    """Whether NiceGUI raised ``error`` because the page it should draw on was closed."""
+    return isinstance(error, RuntimeError) and 'has been deleted' in str(error)
+
+
 def cleanup_when_client_is_deleted(client, cleanup: Callable[[], None]) -> None:
     client.on_delete(cleanup)
