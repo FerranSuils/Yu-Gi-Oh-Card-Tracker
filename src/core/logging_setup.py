@@ -52,6 +52,9 @@ class _ServerErrors(logging.Filter):
     def filter(self, record):
         if record.name == FRONTEND_LOGGER:
             return False
+        message = record.getMessage()
+        if 'has been deleted' in message and message.startswith('The parent'):
+            return False  # NiceGUI: the page closed while a timer was running; nobody is left to see it
         return record.levelno >= logging.ERROR or 'Event loop stalled' in str(record.msg)
 
 

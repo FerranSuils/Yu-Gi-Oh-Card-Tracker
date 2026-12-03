@@ -66,3 +66,17 @@ def test_a_client_line_cannot_forge_new_log_lines_and_is_cut_short():
 
 def test_a_client_line_survives_junk_instead_of_text():
     assert client_error_line({'message': {'a': 1}, 'page': 7}, user=None, agent=None).startswith('[error] ')
+
+
+def test_a_page_closing_under_a_running_timer_stays_out_of_errors_log(tmp_path):
+    root = logging.Logger('root-under-test')
+    setup_error_logs(str(tmp_path), root=root)
+
+    root.error('The parent slot of the element has been deleted.')
+    root.error('The parent element this slot belongs to has been deleted.')
+    root.error('disk full')
+    flush(root)
+
+    text = (tmp_path / 'errors.log').read_text(encoding='utf-8')
+    assert 'disk full' in text
+    assert 'has been deleted' not in text
