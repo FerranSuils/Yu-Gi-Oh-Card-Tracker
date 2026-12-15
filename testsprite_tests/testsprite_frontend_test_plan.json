@@ -1106,5 +1106,113 @@
         "description": "Verify the browser ends on the login screen"
       }
     ]
+  },
+  {
+    "id": "TC033",
+    "title": "Bulk select cards and change condition and language together",
+    "description": "In the collection, selection mode lets the person tick cards and change their condition and language in one go.",
+    "category": "Bulk edit",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Sign in as testsprite and open the collection page, choosing the collection named Prueba if a selector exists"
+      },
+      {
+        "type": "action",
+        "description": "Click the button with id bulk-toggle to enter selection mode"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a selection bar appears with the buttons Cantidades, Atributos, Almacén, Mover a colección and Eliminar"
+      },
+      {
+        "type": "action",
+        "description": "Tick the first two cards shown"
+      },
+      {
+        "type": "action",
+        "description": "Click the Atributos button"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a dialog opens over the page with a Condition, Language, Edition and Rarity selector, each with the option (No cambiar)"
+      },
+      {
+        "type": "action",
+        "description": "Choose a different condition and a different language, leave edition and rarity unchanged, then click the element with id bulk-confirm"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a confirmation notification appears and the dialog closes"
+      }
+    ]
+  },
+  {
+    "id": "TC034",
+    "title": "Bulk delete asks for confirmation and can be cancelled",
+    "description": "Deleting selected cards in bulk shows a confirmation dialog and cancelling leaves the collection untouched.",
+    "category": "Bulk edit",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Sign in as testsprite, open the collection page and enter selection mode with the bulk-toggle button"
+      },
+      {
+        "type": "action",
+        "description": "Tick one card, then click Eliminar"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a confirmation dialog mentions how many cards will be removed"
+      },
+      {
+        "type": "action",
+        "description": "Close the dialog with its cancel/close button without confirming"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the selection bar is still shown and the card is still present in the list"
+      }
+    ]
+  },
+  {
+    "id": "TC035",
+    "title": "My plan page shows the free trial for a new account",
+    "description": "The Mi plan page tells an account without a purchase how many trial days remain.",
+    "category": "Billing",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Sign in as testsprite and open the user menu, then choose Mi plan (or navigate to /facturacion)"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page is /facturacion and the element with id billing-status is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page mentions the 10 € lifetime plan and that it does not show an error"
+      }
+    ]
+  },
+  {
+    "id": "TC036",
+    "title": "Scan page shows the PDF upload area with the new size limit",
+    "description": "The scan page accepts PDFs up to 300 MB and shows the upload area.",
+    "category": "Scanner",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Sign in as testsprite and navigate to /scan"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the page loads without a connection error message"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify an upload area for scans or PDFs is visible"
+      }
+    ]
   }
 ]
