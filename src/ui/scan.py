@@ -1602,6 +1602,8 @@ class ScanPage:
                 scanner_service.scanner_manager.start()
                 self.start_btn.visible = False
                 self.stop_btn.visible = True
+                if getattr(self, 'feed_card', None) is not None:
+                    self.feed_card.visible = True
             else:
                  ui.notify("Failed to start camera (JS returned false)", type='negative')
         except Exception as e:
@@ -1614,6 +1616,8 @@ class ScanPage:
         # scanner_service.scanner_manager.stop()
         self.start_btn.visible = True
         self.stop_btn.visible = False
+        if getattr(self, 'feed_card', None) is not None:
+            self.feed_card.visible = False
 
     def remove_card(self, card: CollectionCard, variant: CollectionVariant, entry: CollectionEntry):
         """Removes a single quantity of the specified card/variant/entry."""
@@ -2441,11 +2445,11 @@ def scan_page():
             # Top Header Bar
             page.render_header()
 
-            # Main Content Area (50/50 Split)
-            with ui.row().classes('w-full h-[calc(100vh-140px)] gap-0 flex-nowrap'):
+            # Main Content Area: stacked on a phone, 50/50 side by side from md up
+            with ui.element('div').classes('w-full flex flex-col md:flex-row md:flex-nowrap md:h-[calc(100vh-140px)] gap-0').props('id=scan-layout'):
 
                 # LEFT PANEL: Camera & Status
-                with ui.column().classes('w-1/2 h-full p-2 gap-2 bg-dark'):
+                with ui.column().classes('w-full md:w-1/2 md:h-full md:overflow-y-auto p-2 gap-2 bg-dark no-wrap'):
 
                     # Camera Controls & Status
                     with ui.card().classes('w-full p-2 bg-gray-900 border border-gray-700'):
@@ -2460,7 +2464,10 @@ def scan_page():
 
                     # Camera Feed
                     # Changed from flex-grow to aspect-video to match standard webcam 16:9 ratio and prevent vertical stretching
-                    with ui.card().classes('w-full aspect-video p-0 overflow-hidden relative bg-black border border-gray-700'):
+                    # Hidden until the camera starts: an idle feed is only an empty black bar
+                    page.feed_card = ui.card().classes('w-full aspect-video shrink-0 p-0 overflow-hidden relative bg-black border border-gray-700').props('id=scanner-feed')
+                    page.feed_card.visible = False
+                    with page.feed_card:
                         ui.html('<video id="scanner-video" autoplay playsinline muted style="width: 100%; height: 100%; object-fit: contain;"></video>', sanitize=False)
                         ui.html('<canvas id="overlay-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></canvas>', sanitize=False)
                         # Overlay Image for "Freeze Frame" effect
@@ -2470,7 +2477,7 @@ def scan_page():
                     ui.button('Capture & Scan', on_click=page.trigger_live_scan).props('icon=camera color=secondary size=lg id=btn-live-scan').classes('w-full font-bold')
 
                     # Continuous mode: slide cards under the camera, one every few seconds
-                    with ui.row().classes('w-full items-center gap-2 no-wrap'):
+                    with ui.row().classes('w-full items-center gap-2'):
                         auto_switch = ui.switch('Captura automática', on_change=lambda e: page.set_auto_capture(e.value))                             .props('color=secondary id=auto-capture-switch')
                         ui.select({s: autocapture.interval_label(s) for s in autocapture.INTERVALS}, value=page.auto_seconds,
                                   on_change=lambda e: page.set_auto_interval(e.value, auto_switch.value))                             .props('dense outlined options-dense id=auto-capture-interval').classes('w-32')
@@ -2484,7 +2491,7 @@ def scan_page():
                     page.render_batches()
 
                 # RIGHT PANEL: Recent Scans Gallery
-                with ui.column().classes('w-1/2 h-full bg-dark border-l border-gray-800 flex flex-col overflow-hidden'):
+                with ui.column().classes('w-full md:w-1/2 h-[75vh] md:h-full bg-dark border-t md:border-t-0 md:border-l border-gray-800 flex flex-col overflow-hidden no-wrap'):
                     page.render_recent_scans_header()
 
                     with ui.column().classes('w-full flex-grow relative bg-black/20 overflow-hidden'):
