@@ -1413,7 +1413,7 @@ class DeckBuilderPage:
         with ui.tooltip().classes('bg-transparent shadow-none border-none p-0 overflow-visible z-[9999] max-w-none') \
                          .props('style="max-width: none" delay=10') as tooltip:
 
-            with ui.row().classes('w-[600px] border border-gray-700 p-3 shadow-2xl rounded-lg gap-4 items-start') \
+            with ui.row().classes('w-[600px] max-w-[92vw] border border-gray-700 p-3 shadow-2xl rounded-lg gap-4 items-start') \
                     .style('background: var(--oy-ink);'):
                 # Left Column: Image
                 with ui.column().classes('w-[180px] shrink-0'):

@@ -1067,7 +1067,7 @@ class BrowseSetsPage:
                     date_max_input.on('change', on_date_input_change)
 
             # Count Slider
-            with ui.column().classes('gap-1 w-1/3'):
+            with ui.column().classes('gap-1 w-full sm:w-1/3'):
                 ui.label('Card Count').classes('text-xs text-gray-400')
                 with ui.row().classes('w-full items-center gap-2'):
                     count_min_input = ui.number().classes('w-16').props('dense borderless dark')

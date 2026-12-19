@@ -97,10 +97,10 @@ def create_layout(content_function):
             ui.navigate.to('/collection')
 
     with ui.column().classes('w-full gap-0'):
-        with ui.row().classes('oy-topbar w-full items-center gap-4 px-4 lg:px-6 py-2 no-wrap'):
-            with ui.row().classes('oy-brand').on('click', lambda: go('/collection')):
+        with ui.row().classes('oy-topbar w-full items-center gap-2 sm:gap-4 px-3 sm:px-4 lg:px-6 py-2 no-wrap'):
+            with ui.row().classes('oy-brand no-wrap shrink-0').on('click', lambda: go('/collection')):
                 ui.image('/brand/mark.svg').classes('oy-mark')
-                ui.label('OpenYuGi').classes('oy-wordmark')
+                ui.label('OpenYuGi').classes('oy-wordmark oy-desktop-only')
 
             with ui.row().classes('items-center gap-4 oy-desktop-only'):
                 for filename in collections[:4]:
@@ -114,7 +114,7 @@ def create_layout(content_function):
             ).classes('oy-search flex-grow max-w-md')
             search.on('keydown.enter', submit_search)
 
-            ui.space()
+            ui.space().classes('oy-desktop-only')
             # The bar has no room for the switch on a phone; the menu below has it.
             theme_switch().classes('oy-desktop-only')
             signed_in_as = ''
@@ -125,10 +125,10 @@ def create_layout(content_function):
             if profile.shop_mode:
                 with ui.row().classes('oy-shop-badge items-center gap-1 no-wrap').props('title="Modo tienda activo"').style('color: var(--oy-accent); border: 1px solid var(--oy-border); border-radius: 999px; padding: 2px 10px'):
                     icon('store', 14)
-                    ui.label(profile.shop.name or 'Tienda').classes('text-xs')
+                    ui.label(profile.shop.name or 'Tienda').classes('text-xs oy-desktop-only')
             if signed_in_as:
-                ui.label(signed_in_as).classes('oy-mono text-xs text-gray-600')
-            with ui.button('Más', icon='expand_more').props('flat dense no-caps color=primary'):
+                ui.label(signed_in_as).classes('oy-mono text-xs text-gray-600 hidden lg:block')
+            with ui.button('Más', icon='expand_more').props('flat dense no-caps color=primary').classes('shrink-0'):
                 with ui.menu():
                     for route in menu_routes(nav_by_route):
                         label = 'Ajustes' if route == '/settings' else nav_by_route.get(route, route)

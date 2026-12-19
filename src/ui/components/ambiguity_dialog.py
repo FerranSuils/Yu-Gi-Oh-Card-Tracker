@@ -73,14 +73,14 @@ class AmbiguityDialog(ui.dialog):
 
         # Floats over the page: see-through blurred overlay, never a black screen.
         self.classes('oy-modal').props('backdrop-filter="blur(4px)"')
-        with self, ui.card().classes('w-[900px] max-w-[95vw] h-[700px] max-h-[92vh] flex flex-row p-4 gap-4 overflow-auto'):
+        with self, ui.card().classes('w-[900px] max-w-[95vw] h-auto md:h-[700px] max-h-[92vh] flex flex-col md:flex-row md:flex-nowrap p-4 gap-4 overflow-auto'):
              # LEFT: Image Preview
-             with ui.column().classes('w-1/3 h-full items-center justify-center rounded').style('background: var(--oy-bg)'):
+             with ui.column().classes('w-full md:w-1/3 h-[32vh] md:h-full shrink-0 items-center justify-center rounded').style('background: var(--oy-bg)'):
                  self.preview_image = ui.image().classes('max-w-full max-h-full object-contain')
                  self.update_preview()
 
              # RIGHT: Controls
-             with ui.column().classes('flex-grow h-full gap-2'):
+             with ui.column().classes('flex-grow md:h-full min-w-0 gap-2'):
                  ui.label("Resolve Ambiguity").classes('text-xl font-bold mb-2')
 
                  # 1. Card Name (Dropdown if multiple candidates have diff names)

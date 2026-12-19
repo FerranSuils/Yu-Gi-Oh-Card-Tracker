@@ -969,7 +969,7 @@ class DbEditorPage:
                                     ui.label("No variants found in database. Item will be skipped.").classes('text-red-400')
                                 else:
                                     item['selected_variant_id'] = None
-                                    with ui.row().classes('w-full items-start gap-4 flex-nowrap'):
+                                    with ui.row().classes('w-full items-start gap-4 flex-wrap md:flex-nowrap'):
 
                                         options = {getattr(c, "variant_id", None) or generate_variant_id(item['card_id'], c.set_code, c.set_rarity, c.image_id): f"{c.set_code} - {c.set_rarity} (Art: {c.image_id})" for c in item['candidates']}
 

@@ -582,10 +582,10 @@ class ScanPage:
 
     @ui.refreshable
     def render_recent_scans_header(self):
-        with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-nowrap overflow-x-auto'):
+        with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-wrap lg:flex-nowrap lg:overflow-x-auto'):
             ui.label('Recent Scans').classes('oy-display text-base font-semibold oy-text-body whitespace-nowrap px-2')
 
-            with ui.row().classes('items-center gap-1 flex-nowrap'):
+            with ui.row().classes('items-center gap-1 flex-wrap lg:flex-nowrap'):
                 # Undo
                 ui.button(icon='undo', on_click=self.undo_last_action).props('flat dense color=white').tooltip("Undo last action")
 

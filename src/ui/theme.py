@@ -680,6 +680,47 @@ a:hover { color: var(--oy-accent-deep); }
   }
 }
 
+/* ---------- Phone & tablet: nothing is wider than the screen ---------- */
+@media (max-width: 1023px) {
+  html, body { overflow-x: hidden; }
+  .q-page, .nicegui-content { max-width: 100vw; }
+  /* Dialog cards sized for a desktop (w-96, w-[600px], min-width: 340px...)
+     shrink to the screen. Full-screen dialogs keep their own size. */
+  .q-dialog__inner:not(.q-dialog__inner--maximized) > .q-card {
+    max-width: calc(100vw - 16px) !important;
+  }
+  .q-dialog__inner--right > .q-card,
+  .q-dialog__inner--left > .q-card {
+    width: min(100vw, 384px) !important;
+    max-width: 100vw !important;
+  }
+  /* The enlarged card image */
+  [class*="min-w-[1000px]"] {
+    min-width: 0 !important;
+    max-width: 94vw !important;
+    height: auto !important;
+    max-height: 80dvh;
+  }
+  /* Wide tables scroll inside their card, not the whole page */
+  .q-table__container, .q-table__middle { max-width: 100%; overflow-x: auto; }
+  .q-tabs { max-width: 100%; }
+}
+@media (max-width: 639px) {
+  /* Fixed-width fields take the whole row on a phone */
+  .q-field.w-52, .q-field.w-64, .q-field.w-72, .q-field.w-96,
+  .q-field[class*="min-w-["] {
+    width: 100% !important;
+    min-width: 0 !important;
+    flex: 1 1 100%;
+  }
+  /* Centred dialogs take the phone's width, whatever desktop size they asked for */
+  .q-dialog__inner--minimized > .q-card {
+    width: calc(100vw - 16px) !important;
+    min-width: 0 !important;
+  }
+  .q-dialog__inner:not(.q-dialog__inner--maximized) > .q-card.q-pa-lg { padding: 16px !important; }
+}
+
 /* ---------- Shell (top bar) ---------- */
 .q-drawer {
   background: var(--oy-surface);
@@ -731,8 +772,9 @@ a:hover { color: var(--oy-accent-deep); }
   background: var(--oy-surface);
   border: 1px solid var(--oy-border);
   border-radius: 2px;
-  min-width: 240px;
+  min-width: 0;
 }
+@media (min-width: 640px) { .oy-search { min-width: 240px; } }
 .oy-phone-nav {
   position: fixed;
   left: 0;

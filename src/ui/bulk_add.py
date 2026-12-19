@@ -2137,13 +2137,13 @@ class BulkAddPage:
         self.warning_dialog = ui.dialog()
         self.render_header()
 
-        with ui.row().classes('w-full h-[calc(100vh-140px)] gap-4 flex-nowrap relative z-[60]').props('id="bulk-add-container"').on('card_drop', self.handle_drop):
+        with ui.element('div').classes('w-full flex flex-col lg:flex-row lg:flex-nowrap lg:h-[calc(100vh-140px)] gap-4 relative z-[60]').props('id="bulk-add-container"').on('card_drop', self.handle_drop):
             # Left: Library
-            with ui.column().classes('w-1/2 h-full oy-card flex flex-col overflow-hidden'):
+            with ui.column().classes('w-full lg:w-1/2 h-[75vh] lg:h-full oy-card flex flex-col overflow-hidden no-wrap'):
                 # Header
-                with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-nowrap overflow-x-auto'):
+                with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-wrap lg:flex-nowrap lg:overflow-x-auto'):
                     ui.label('Library').classes('oy-display text-base font-semibold text-white px-2')
-                    with ui.row().classes('items-center gap-1 flex-nowrap'):
+                    with ui.row().classes('items-center gap-1 flex-wrap lg:flex-nowrap'):
                         ui.button("Add All", on_click=self.on_add_all_click).props('flat dense color=positive size=sm')
 
                         ui.separator().props('vertical')
@@ -2190,11 +2190,11 @@ class BulkAddPage:
                          self.render_library_content()
 
             # Right: Collection
-            with ui.column().classes('w-1/2 h-full oy-card flex flex-col overflow-hidden'):
+            with ui.column().classes('w-full lg:w-1/2 h-[75vh] lg:h-full oy-card flex flex-col overflow-hidden no-wrap'):
                 # Header
-                with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-nowrap overflow-x-auto'):
+                with ui.row().classes('w-full p-2 bg-white/[.03] border-b border-white/10 items-center justify-between gap-2 flex-wrap lg:flex-nowrap lg:overflow-x-auto'):
                     ui.label('Collection').classes('oy-display text-base font-semibold text-white px-2')
-                    with ui.row().classes('items-center gap-1 flex-nowrap'):
+                    with ui.row().classes('items-center gap-1 flex-wrap lg:flex-nowrap'):
                         # Update Controls
                         with ui.row().classes('gap-1 items-center bg-gray-800 rounded px-1 border border-gray-700'):
                             ui.button("Update", on_click=self.on_update_all_click).props('flat dense color=warning size=sm')
