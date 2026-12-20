@@ -60,6 +60,7 @@ class TestFilters(unittest.TestCase):
         vm4 = CardViewModel(c4, 0, False)
 
         self.page.state['cards_consolidated'] = [vm1, vm2, vm3, vm4]
+        self.page.state['view_scope'] = 'consolidated'
 
         # Test Default (Monster, Spell, Trap)
         self.page.state['filter_card_type'] = ['Monster', 'Spell', 'Trap']
@@ -97,6 +98,7 @@ class TestFilters(unittest.TestCase):
         vm4 = CardViewModel(c4, 0, False, owned_conditions=set())
 
         self.page.state['cards_consolidated'] = [vm1, vm2, vm3, vm4]
+        self.page.state['view_scope'] = 'consolidated'
         self.page.state['filter_card_type'] = [] # Disable type filter
 
         # Filter Mint
@@ -133,6 +135,7 @@ class TestFilters(unittest.TestCase):
         vm1 = CardViewModel(c1, 0, False)
         vm2 = CardViewModel(c2, 0, False)
         self.page.state['cards_consolidated'] = [vm1, vm2]
+        self.page.state['view_scope'] = 'consolidated'
         self.page.state['filter_card_type'] = []
 
         # Sort Name Asc (Default)

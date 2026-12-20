@@ -63,7 +63,8 @@ def test_default_credentials_are_hashed_and_authenticate(auth):
     persisted = json.loads(Path(manager.config_file).read_text(encoding='utf-8'))
     assert persisted['auth_password_hash'] != 'admin'
     assert 'auth_password' not in persisted
-    assert stat.S_IMODE(Path(manager.config_file).stat().st_mode) == 0o600
+    if os.name != 'nt':
+        assert stat.S_IMODE(Path(manager.config_file).stat().st_mode) == 0o600
 
 
 def test_updating_credentials_requires_current_password_and_persists(auth):
@@ -136,12 +137,16 @@ def test_credentials_fall_back_to_config_without_environment_variables(auth, mon
 
 def test_session_secret_is_stable_private_and_supports_environment_override(tmp_path):
     path = tmp_path / 'data' / '.storage_secret'
-    first = get_storage_secret(path, {})
-    second = get_storage_secret(path, {})
+    with patch('src.services.auth_service.os.chmod', wraps=os.chmod) as mock_chmod:
+        first = get_storage_secret(path, {})
+        second = get_storage_secret(path, {})
 
     assert first == second
     assert len(first) >= 32
-    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    if os.name != 'nt':
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    else:
+        mock_chmod.assert_any_call(path, stat.S_IRUSR | stat.S_IWUSR)
     assert get_storage_secret(path, {'OPENYUGI_STORAGE_SECRET': 'x' * 32}) == 'x' * 32
     with pytest.raises(ValueError, match='at least 32'):
         get_storage_secret(path, {'OPENYUGI_STORAGE_SECRET': 'too-short'})
@@ -159,9 +164,13 @@ def test_existing_config_permissions_are_tightened_on_startup(tmp_path):
     path.write_text(json.dumps({'auth_username': 'admin'}), encoding='utf-8')
     os.chmod(path, 0o644)
 
-    ConfigManager(str(path))
+    with patch('src.core.config.os.chmod', wraps=os.chmod) as mock_chmod:
+        ConfigManager(str(path))
 
-    assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    if os.name != 'nt':
+        assert stat.S_IMODE(path.stat().st_mode) == 0o600
+    else:
+        mock_chmod.assert_any_call(str(path), stat.S_IRUSR | stat.S_IWUSR)
 
 
 def test_login_nicegui_assets_and_well_known_uris_are_public():
